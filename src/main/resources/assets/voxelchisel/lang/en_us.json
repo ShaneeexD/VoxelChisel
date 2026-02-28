@@ -1,0 +1,11 @@
+{
+  "item.voxelchisel.iron_chisel": "Iron Chisel",
+  "item.voxelchisel.diamond_chisel": "Diamond Chisel",
+  "item.voxelchisel.chiseled_block": "Chiseled Block",
+  "block.voxelchisel.chiseled_block": "Chiseled Block",
+  "itemGroup.voxelchisel.tab": "Voxel Chisel",
+  "tooltip.voxelchisel.iron_chisel": "Carves blocks up to hardness 5",
+  "tooltip.voxelchisel.diamond_chisel": "Carves blocks up to hardness 50",
+  "message.voxelchisel.unbreakable": "This block cannot be chiseled.",
+  "message.voxelchisel.too_hard": "This block is too hard for this chisel tier."
+}

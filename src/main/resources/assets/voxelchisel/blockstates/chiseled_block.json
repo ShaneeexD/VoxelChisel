@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "voxelchisel:block/chiseled_block"
+    }
+  }
+}
