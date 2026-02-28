@@ -108,31 +108,27 @@ public class ChiseledBlockEntity extends BlockEntity {
         if (voxelCount == 0) return Shapes.empty();
         if (voxelCount == TOTAL_VOXELS) return Shapes.block();
 
-        int minX = GRID_SIZE, minY = GRID_SIZE, minZ = GRID_SIZE;
-        int maxX = 0, maxY = 0, maxZ = 0;
+        double vs = 1.0 / GRID_SIZE;
+        VoxelShape result = Shapes.empty();
 
         for (int z = 0; z < GRID_SIZE; z++) {
-            for (int y = 0; y < GRID_SIZE; y++) {
-                for (int x = 0; x < GRID_SIZE; x++) {
-                    if (present[indexOf(x, y, z)]) {
-                        if (x < minX) minX = x;
-                        if (y < minY) minY = y;
-                        if (z < minZ) minZ = z;
-                        if (x + 1 > maxX) maxX = x + 1;
-                        if (y + 1 > maxY) maxY = y + 1;
-                        if (z + 1 > maxZ) maxZ = z + 1;
+            for (int x = 0; x < GRID_SIZE; x++) {
+                int yStart = -1;
+                for (int y = 0; y <= GRID_SIZE; y++) {
+                    boolean solid = (y < GRID_SIZE) && present[indexOf(x, y, z)];
+                    if (solid && yStart < 0) {
+                        yStart = y;
+                    } else if (!solid && yStart >= 0) {
+                        result = Shapes.or(result, Shapes.box(
+                            x * vs, yStart * vs, z * vs,
+                            (x + 1) * vs, y * vs, (z + 1) * vs
+                        ));
+                        yStart = -1;
                     }
                 }
             }
         }
-
-        if (maxX <= minX || maxY <= minY || maxZ <= minZ) return Shapes.empty();
-
-        double voxelSize = 1.0 / GRID_SIZE;
-        return Shapes.box(
-            minX * voxelSize, minY * voxelSize, minZ * voxelSize,
-            maxX * voxelSize, maxY * voxelSize, maxZ * voxelSize
-        );
+        return result;
     }
 
     @Override

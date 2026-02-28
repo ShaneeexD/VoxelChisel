@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.shaneeexd.voxelchisel.block.entity.ChiseledBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -73,8 +74,25 @@ public class ChiseledBlockEntityRenderer implements BlockEntityRenderer<Chiseled
         Matrix4f mat = pose.pose();
         Matrix3f normal = pose.normal();
 
+        net.minecraft.core.BlockPos blockPos = be.getBlockPos();
+        net.minecraft.world.level.Level level = be.getLevel();
+
+        int[] faceLights = new int[6];
+        if (level != null) {
+            for (int i = 0; i < 6; i++) {
+                int nx = FACE_NORMALS[i][0];
+                int ny = FACE_NORMALS[i][1];
+                int nz = FACE_NORMALS[i][2];
+                net.minecraft.core.BlockPos neighborPos = blockPos.offset(nx, ny, nz);
+                faceLights[i] = LevelRenderer.getLightColor(level, neighborPos);
+            }
+        } else {
+            for (int i = 0; i < 6; i++) faceLights[i] = packedLight;
+        }
+
         for (BakedQuad quad : cachedMesh.quads()) {
-            renderQuad(consumer, mat, normal, quad, packedLight, packedOverlay);
+            int faceLight = faceLights[quad.faceIdx];
+            renderQuad(consumer, mat, normal, quad, faceLight, packedOverlay);
         }
     }
 
